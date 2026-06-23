@@ -2,13 +2,13 @@ package org.firstinspires.ftc.teamcode.controls;
 public class Inputs {
 
     public static class ShooterInput {
-        public final double delta;
+        public final Float delta;
         public final boolean active;
         public final int direction;
 
         public final boolean fire;
 
-        public ShooterInput(double delta, boolean enabled, int direction, boolean fire) {
+        public ShooterInput(Float delta, boolean enabled, int direction, boolean fire) {
             this.delta = delta;
             this.active = enabled;
             this.direction = direction;
@@ -17,11 +17,11 @@ public class Inputs {
     }
 
     public static class IntakeInput {
-        public final double delta;
+        public final Float delta;
         public final boolean active;
         public final int direction;
 
-        public IntakeInput(double delta, boolean active, int direction) {
+        public IntakeInput(Float delta, boolean active, int direction) {
             this.delta = delta;
             this.active = active;
             this.direction = direction;
@@ -29,13 +29,13 @@ public class Inputs {
     }
 
     public static class movementInput {
-        public final double forward;
-        public final boolean strafe;
-        public final int rotation;
+        public final Float Y;
+        public final Float X;
+        public final Float rotation;
 
-        public movementInput(double forward, boolean strafe, int rotation) {
-            this.forward = forward;
-            this.strafe = strafe;
+        public movementInput(Float Y, Float X, Float rotation) {
+            this.Y = Y;
+            this.X = X;
             this.rotation = rotation;
         }
     }

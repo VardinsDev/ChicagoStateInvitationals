@@ -1,47 +1,145 @@
 package org.firstinspires.ftc.teamcode.controls;
 
 
-import com.bylazar.gamepad.Gamepad;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import org.firstinspires.ftc.teamcode.utils.ToggleButton;
+
+import java.util.function.Supplier;
 
 /**
  * This Is An Abstraction Build Upon Controller Meant To Be Used Instead Of Directly Looking at Game Pads**/
 public class Controller {
 
-    private final Gamepad gamepad;
-    public Controller(Gamepad gamepad1) {
-        this.gamepad = gamepad1;
+    private static final float LARGE_STEP = 0.1f;
+    private static final float SMALL_STEP = 0.01f;
 
-        // Toggle Button Registration
+
+    // ======= SUPPLIERS ======
+
+    // === MOVEMENT ===
+    private final Supplier<Float> movementX;
+    private final Supplier<Float> movementY;
+    private final Supplier<Float> rotation;
+
+    private final ToggleButton slowModeToggle;
+    Supplier<Boolean> slowModeToggleInput;
+
+    // === INTAKE ===
+
+    private final Supplier<Integer> intakePowerLargeAdjustment;
+    private final Supplier<Integer> intakePowerSmallAdjustment;
+    private final Supplier<Integer> intakeDirection;
+    Supplier<Boolean> intakeToggleInput;
+    private final ToggleButton intakeActive;
+
+    // === Shooter ===
+
+    private final Supplier<Integer> shootPowerLargeAdjustment;
+    private final Supplier<Integer> shootPowerSmallAdjustment;
+    private final Supplier<Boolean> shooterActive;
+    private final Supplier<Boolean> fire; // FIRE IN THE HOLEEEEEEEEE
+
+
+    public Controller(Gamepad gamepad1, Gamepad gamepad2, ControlProfile profile) {
+        movementX = profile.movementX(gamepad1, gamepad2);
+        movementY = profile.movementY(gamepad1, gamepad2);
+        rotation = profile.rotation(gamepad1, gamepad2);
+
+        intakePowerLargeAdjustment = profile.intakePowerLargeAdjustment(gamepad1, gamepad2);
+        intakePowerSmallAdjustment = profile.intakePowerSmallAdjustment(gamepad1, gamepad2);
+        intakeDirection = profile.intakeDirection(gamepad1, gamepad2);
+
+        shootPowerLargeAdjustment = profile.shootPowerLargeAdjustment(gamepad1, gamepad2);
+        shootPowerSmallAdjustment = profile.shootPowerSmallAdjustment(gamepad1, gamepad2);
+
+        shooterActive = profile.shooterActive(gamepad1, gamepad2);
+        fire = profile.fire(gamepad1, gamepad2);
+
+        intakeToggleInput = profile.intakeActiveToggle(gamepad1, gamepad2);
+        intakeActive = new ToggleButton(false);
+
+        slowModeToggleInput = profile.slowModeToggle(gamepad1, gamepad2);
+        slowModeToggle = new ToggleButton(false);
     }
+
 
     //updates all special controls such as toggle buttons and the such
     public void updateAllControls() {
-
+        slowModeToggle.update(slowModeToggleInput.get());
+        intakeActive.update(intakeToggleInput.get());
     }
 
     // ====== CONTROL POLLING ======
 
 
-    // ====== MOVEMENT ======
+    //master poll method to get everything
+    public ControllerSnapshot poll() {
+
+        updateAllControls();
+
+        ControllerSnapshot snapshot = new ControllerSnapshot();
+
+        Inputs.movementInput move = getMovementCommand();
+        snapshot.movementX = move.X;
+        snapshot.movementY = move.Y;
+        snapshot.rotation = move.rotation;
+
+        snapshot.slowMode = slowModeToggle.get();
+
+        Inputs.IntakeInput intake = getIntakeCommand();
+        snapshot.intakeDelta = intake.delta;
+        snapshot.intakeActive = intake.active;
+        snapshot.intakeDirection = intake.direction;
+
+        Inputs.ShooterInput shooter = getShootCommand();
+        snapshot.shootDelta = shooter.delta;
+        snapshot.shooterActive = shooter.active;
+        snapshot.fire = shooter.fire;
+
+        return snapshot;
+    }
+
+
+
+
+    // ====== SPECIFICS =======
+    // === MOVEMENT ===
 
     public Inputs.movementInput getMovementCommand() {
-        throw  new UnsupportedOperationException("Not Implemented Yet");
-        // return new Inputs.movementInput(0, 0, 0);
+        return new Inputs.movementInput(
+                movementY.get(),
+                movementX.get(),
+                rotation.get()
+        );
     }
+
+    public boolean getSlowMode() {
+        return slowModeToggle.get();
+    }
+
     // ====== SHOOTER ======
 
     public Inputs.ShooterInput getShootCommand() {
-        throw  new UnsupportedOperationException("Not Implemented Yet");
-        // return new Inputs.ShooterInput(0, false, 0, false);
+
+        float delta = 0f;
+
+        //calculate delta based off of large and small adjustment assuming they are zero when inactive
+        delta += (shootPowerLargeAdjustment.get() * LARGE_STEP) + (shootPowerSmallAdjustment.get() * SMALL_STEP);
+
+        return new Inputs.ShooterInput(
+                delta,
+                shooterActive.get(),
+                1, //hardcoded for now
+                fire.get()
+        );
     }
 
     // ====== INTAKE ======
 
     public Inputs.IntakeInput getIntakeCommand() {
-        throw  new UnsupportedOperationException("Not Implemented Yet");
-        // return new Inputs.IntakeInput(0, false, 0);
-    }
+        float delta = 0f;
 
-    // ======
+        delta += (intakePowerLargeAdjustment.get() * LARGE_STEP) + (intakePowerSmallAdjustment.get() * SMALL_STEP);
+        return new Inputs.IntakeInput(delta, intakeActive.get(), intakeDirection.get());
+    }
 }

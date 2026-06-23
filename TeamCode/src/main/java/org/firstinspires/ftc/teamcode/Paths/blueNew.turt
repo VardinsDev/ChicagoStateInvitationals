@@ -155,13 +155,6 @@
       "lineId": "mqqx3v2v-vw99hb"
     },
     {
-      "kind": "wait",
-      "id": "mqqx4f3x-u9n3hm",
-      "name": "Wait1",
-      "durationMs": 500,
-      "locked": false
-    },
-    {
       "kind": "path",
       "lineId": "mqqx5m5h-jmt2mx"
     },

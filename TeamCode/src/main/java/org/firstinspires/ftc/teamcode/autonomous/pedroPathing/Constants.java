@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedroPathing;
+package org.firstinspires.ftc.teamcode.autonomous.pedroPathing;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;
@@ -26,6 +26,16 @@ public class Constants {
      * We need to make sure to measure the pod distances from the center so that we have correct data. We also need to ensure the encoder directions are correct.
      * Might want to try the auto tuner. https://pedropathing.com/docs/pathing/tuning/localization/offsets-tuner
      */
+
+    /**
+     * CHECK
+     * ORIENTATION
+     * OF
+     * THE
+     * ODOMETRY
+     * COMPUTER
+     */
+
     public static PinpointConstants localizerConstants = new PinpointConstants()
             .forwardPodY(-5)
             .strafePodX(0.5)

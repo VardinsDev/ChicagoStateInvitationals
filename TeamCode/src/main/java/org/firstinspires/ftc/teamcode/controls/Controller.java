@@ -20,4 +20,28 @@ public class Controller {
 
     }
 
+    // ====== CONTROL POLLING ======
+
+
+    // ====== MOVEMENT ======
+
+    public Inputs.movementInput getMovementCommand() {
+        throw  new UnsupportedOperationException("Not Implemented Yet");
+        // return new Inputs.movementInput(0, 0, 0);
+    }
+    // ====== SHOOTER ======
+
+    public Inputs.ShooterInput getShootCommand() {
+        throw  new UnsupportedOperationException("Not Implemented Yet");
+        // return new Inputs.ShooterInput(0, false, 0, false);
+    }
+
+    // ====== INTAKE ======
+
+    public Inputs.IntakeInput getIntakeCommand() {
+        throw  new UnsupportedOperationException("Not Implemented Yet");
+        // return new Inputs.IntakeInput(0, false, 0);
+    }
+
+    // ======
 }

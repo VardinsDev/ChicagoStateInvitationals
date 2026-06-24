@@ -21,7 +21,7 @@ public class KinematicsForShooter {
     }
 
     double calculateTargetRPM(double horizontalDistance, double launchAngle, double verticalOffset, double ballRadius) {
-        double targetV = calculateTargetVelocity(horizontalDistance, launchAngle, verticalOffset)
+        double targetV = calculateTargetVelocity(horizontalDistance, launchAngle, verticalOffset);
          double ballRPM = calculateBallRPM(targetV);
          return calculateTargetRPM(ballRPM, ballRadius);
     }

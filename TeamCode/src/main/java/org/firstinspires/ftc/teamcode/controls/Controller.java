@@ -1,3 +1,6 @@
+//TO-DO
+// Remove the re instantiation of snapshots and stuff everytime to cut down on garbage creation
+
 package org.firstinspires.ftc.teamcode.controls;
 
 
@@ -7,7 +10,10 @@ import org.firstinspires.ftc.teamcode.utils.ToggleButton;
 import java.util.function.Supplier;
 
 /**
- * This Is An Abstraction Build Upon Controller Meant To Be Used Instead Of Directly Looking at Game Pads**/
+ * This Is An Abstraction Build Upon Controller Meant To Be Used Instead Of Directly Looking at Game Pads
+ * To use first insantiate a profile and then instantiate controller with the seleceted profile.
+ * From that point you can monitor the poll function and snapshot in order to activate any given motors.
+ * **/
 public class Controller {
 
     private static final float LARGE_STEP = 0.1f;
@@ -41,24 +47,24 @@ public class Controller {
 
 
     public Controller(Gamepad gamepad1, Gamepad gamepad2, ControlProfile profile) {
-        movementX = profile.movementX(gamepad1, gamepad2);
-        movementY = profile.movementY(gamepad1, gamepad2);
-        rotation = profile.rotation(gamepad1, gamepad2);
+        movementX = profile.movementX();
+        movementY = profile.movementY();
+        rotation = profile.rotation();
 
-        intakePowerLargeAdjustment = profile.intakePowerLargeAdjustment(gamepad1, gamepad2);
-        intakePowerSmallAdjustment = profile.intakePowerSmallAdjustment(gamepad1, gamepad2);
-        intakeDirection = profile.intakeDirection(gamepad1, gamepad2);
+        intakePowerLargeAdjustment = profile.intakePowerLargeAdjustment();
+        intakePowerSmallAdjustment = profile.intakePowerSmallAdjustment();
+        intakeDirection = profile.intakeDirection();
 
-        shootPowerLargeAdjustment = profile.shootPowerLargeAdjustment(gamepad1, gamepad2);
-        shootPowerSmallAdjustment = profile.shootPowerSmallAdjustment(gamepad1, gamepad2);
+        shootPowerLargeAdjustment = profile.shootPowerLargeAdjustment();
+        shootPowerSmallAdjustment = profile.shootPowerSmallAdjustment();
 
-        shooterActive = profile.shooterActive(gamepad1, gamepad2);
-        fire = profile.fire(gamepad1, gamepad2);
+        shooterActive = profile.shooterActive();
+        fire = profile.fire();
 
-        intakeToggleInput = profile.intakeActiveToggle(gamepad1, gamepad2);
+        intakeToggleInput = profile.intakeActiveToggle();
         intakeActive = new ToggleButton(false);
 
-        slowModeToggleInput = profile.slowModeToggle(gamepad1, gamepad2);
+        slowModeToggleInput = profile.slowModeToggle();
         slowModeToggle = new ToggleButton(false);
     }
 

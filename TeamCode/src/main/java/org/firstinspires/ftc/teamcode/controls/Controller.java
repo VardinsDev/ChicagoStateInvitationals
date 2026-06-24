@@ -16,8 +16,8 @@ import java.util.function.Supplier;
  * **/
 public class Controller {
 
-    private static final float LARGE_STEP = 0.1f;
-    private static final float SMALL_STEP = 0.01f;
+    private  final float LARGE_STEP;
+    private  final float SMALL_STEP;
 
 
     // ======= SUPPLIERS ======
@@ -72,6 +72,9 @@ public class Controller {
 
         slowModeToggleInput = profile.slowModeToggle();
         slowModeToggle = new ToggleButton(false);
+
+        LARGE_STEP = profile.config().get().largeStep;
+        SMALL_STEP = profile.config().get().smallStep;
     }
 
 

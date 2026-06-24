@@ -1,3 +1,6 @@
+//TO-DO
+// Remove the re instantiation of snapshots and stuff everytime to cut down on garbage creation
+
 package org.firstinspires.ftc.teamcode.controls;
 
 
@@ -7,7 +10,10 @@ import org.firstinspires.ftc.teamcode.utils.ToggleButton;
 import java.util.function.Supplier;
 
 /**
- * This Is An Abstraction Build Upon Controller Meant To Be Used Instead Of Directly Looking at Game Pads**/
+ * This Is An Abstraction Build Upon Controller Meant To Be Used Instead Of Directly Looking at Game Pads
+ * To use first insantiate a profile and then instantiate controller with the seleceted profile.
+ * From that point you can monitor the poll function and snapshot in order to activate any given motors.
+ * **/
 public class Controller {
 
     private static final float LARGE_STEP = 0.1f;
@@ -39,26 +45,32 @@ public class Controller {
     private final Supplier<Boolean> shooterActive;
     private final Supplier<Boolean> fire; // FIRE IN THE HOLEEEEEEEEE
 
+    // === Resuable Objets To Cut Down on GC
+    ControllerSnapshot snapshot = new ControllerSnapshot();
+    Inputs.ShooterInput shooterInput = new Inputs.ShooterInput(0f, false, 0, false);
+    Inputs.movementInput movementInput = new Inputs.movementInput(0f, 0f, 0f);
+    Inputs.IntakeInput intakeInput = new Inputs.IntakeInput(0f, false, 0);
+
 
     public Controller(Gamepad gamepad1, Gamepad gamepad2, ControlProfile profile) {
-        movementX = profile.movementX(gamepad1, gamepad2);
-        movementY = profile.movementY(gamepad1, gamepad2);
-        rotation = profile.rotation(gamepad1, gamepad2);
+        movementX = profile.movementX();
+        movementY = profile.movementY();
+        rotation = profile.rotation();
 
-        intakePowerLargeAdjustment = profile.intakePowerLargeAdjustment(gamepad1, gamepad2);
-        intakePowerSmallAdjustment = profile.intakePowerSmallAdjustment(gamepad1, gamepad2);
-        intakeDirection = profile.intakeDirection(gamepad1, gamepad2);
+        intakePowerLargeAdjustment = profile.intakePowerLargeAdjustment();
+        intakePowerSmallAdjustment = profile.intakePowerSmallAdjustment();
+        intakeDirection = profile.intakeDirection();
 
-        shootPowerLargeAdjustment = profile.shootPowerLargeAdjustment(gamepad1, gamepad2);
-        shootPowerSmallAdjustment = profile.shootPowerSmallAdjustment(gamepad1, gamepad2);
+        shootPowerLargeAdjustment = profile.shootPowerLargeAdjustment();
+        shootPowerSmallAdjustment = profile.shootPowerSmallAdjustment();
 
-        shooterActive = profile.shooterActive(gamepad1, gamepad2);
-        fire = profile.fire(gamepad1, gamepad2);
+        shooterActive = profile.shooterActive();
+        fire = profile.fire();
 
-        intakeToggleInput = profile.intakeActiveToggle(gamepad1, gamepad2);
+        intakeToggleInput = profile.intakeActiveToggle();
         intakeActive = new ToggleButton(false);
 
-        slowModeToggleInput = profile.slowModeToggle(gamepad1, gamepad2);
+        slowModeToggleInput = profile.slowModeToggle();
         slowModeToggle = new ToggleButton(false);
     }
 
@@ -76,8 +88,6 @@ public class Controller {
     public ControllerSnapshot poll() {
 
         updateAllControls();
-
-        ControllerSnapshot snapshot = new ControllerSnapshot();
 
         Inputs.movementInput move = getMovementCommand();
         snapshot.movementX = move.X;
@@ -106,11 +116,13 @@ public class Controller {
     // === MOVEMENT ===
 
     public Inputs.movementInput getMovementCommand() {
-        return new Inputs.movementInput(
-                movementY.get(),
+       movementInput.set(
                 movementX.get(),
+                movementY.get(),
                 rotation.get()
         );
+
+       return movementInput;
     }
 
     public boolean getSlowMode() {
@@ -119,27 +131,24 @@ public class Controller {
 
     // ====== SHOOTER ======
 
+    /***
+     * Returns a reusable object, do not expect separate object instances***/
     public Inputs.ShooterInput getShootCommand() {
-
-        float delta = 0f;
-
         //calculate delta based off of large and small adjustment assuming they are zero when inactive
-        delta += (shootPowerLargeAdjustment.get() * LARGE_STEP) + (shootPowerSmallAdjustment.get() * SMALL_STEP);
+        float delta = (shootPowerLargeAdjustment.get() * LARGE_STEP) + (shootPowerSmallAdjustment.get() * SMALL_STEP);
 
-        return new Inputs.ShooterInput(
-                delta,
-                shooterActive.get(),
-                1, //hardcoded for now
-                fire.get()
-        );
+        shooterInput.set(delta, shooterActive.get(), 1, fire.get());
+        return shooterInput;
     }
 
     // ====== INTAKE ======
-
+    /***
+     * Returns a reusable object, do not expect separate object instances***/
     public Inputs.IntakeInput getIntakeCommand() {
-        float delta = 0f;
+        //ditto from shooter
+        float delta = (intakePowerLargeAdjustment.get() * LARGE_STEP) + (intakePowerSmallAdjustment.get() * SMALL_STEP);
 
-        delta += (intakePowerLargeAdjustment.get() * LARGE_STEP) + (intakePowerSmallAdjustment.get() * SMALL_STEP);
-        return new Inputs.IntakeInput(delta, intakeActive.get(), intakeDirection.get());
+       intakeInput.set(delta, intakeActive.get(), intakeDirection.get());
+       return intakeInput;
     }
 }

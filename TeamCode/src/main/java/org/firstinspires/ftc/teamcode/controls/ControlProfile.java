@@ -1,30 +1,31 @@
 package org.firstinspires.ftc.teamcode.controls;
 
+import com.bylazar.gamepad.Gamepad;
 
-import com.qualcomm.robotcore.hardware.Gamepad;
 import java.util.function.Supplier;
 
 public interface ControlProfile {
 
     // ===== MOVEMENT =====
-    Supplier<Float> movementX(Gamepad driverOne, Gamepad driverTwo);
-    Supplier<Float> movementY(Gamepad driverOne, Gamepad driverTwo);
-    Supplier<Float> rotation(Gamepad driverOne, Gamepad driverTwo);
+    Supplier<Float> movementX();
+    Supplier<Float> movementY();
+    Supplier<Float> rotation();
 
     // ===== TOGGLES =====
-    Supplier<Boolean> slowModeToggle(Gamepad driverOne, Gamepad driverTwo);
+    Supplier<Boolean> slowModeToggle();
 
-    Supplier<Boolean> intakeActiveToggle(Gamepad driverOne, Gamepad driverTwo);
+    Supplier<Boolean> intakeActiveToggle();
 
     // ===== INTAKE =====
-    Supplier<Integer> intakePowerLargeAdjustment(Gamepad driverOne, Gamepad driverTwo);
-    Supplier<Integer> intakePowerSmallAdjustment(Gamepad driverOne, Gamepad driverTwo);
-    Supplier<Integer> intakeDirection(Gamepad driverOne, Gamepad driverTwo);
+    Supplier<Integer> intakePowerLargeAdjustment();
+    Supplier<Integer> intakePowerSmallAdjustment();
+    Supplier<Integer> intakeDirection();
 
     // ===== SHOOTER =====
-    Supplier<Integer> shootPowerLargeAdjustment(Gamepad driverOne, Gamepad driverTwo);
-    Supplier<Integer> shootPowerSmallAdjustment(Gamepad driverOne, Gamepad driverTwo);
+    Supplier<Integer> shootPowerLargeAdjustment();
+    Supplier<Integer> shootPowerSmallAdjustment();
 
-    Supplier<Boolean> shooterActive(Gamepad driverOne, Gamepad driverTwo);
-    Supplier<Boolean> fire(Gamepad driverOne, Gamepad driverTwo);
+    Supplier<Boolean> shooterActive();
+    Supplier<Boolean> fire();
+    Supplier<ControlConfig> config();
 }

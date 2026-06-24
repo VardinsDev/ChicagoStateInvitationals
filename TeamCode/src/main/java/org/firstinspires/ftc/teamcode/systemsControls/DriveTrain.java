@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.utils.mathUtils;
 
 import java.util.HashMap;
@@ -20,6 +22,8 @@ public class DriveTrain {
 
     VoltageSensor voltSensor;
     float maxMotorPower;
+
+    float[] intent = new float[3];
     public DriveTrain(String flName, String frName, String blName, String brName,  Map<String, DcMotorSimple.Direction> motorDirections, float maxMotorPower, HardwareMap hardwareMap) {
 
         this.FL = hardwareMap.get(DcMotorEx.class, flName);
@@ -109,6 +113,36 @@ public class DriveTrain {
         DcMotorEx.RunMode mode = motor.getMode();
         motor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(mode);
+    }
+
+    public void devTelemetry(Telemetry tele, boolean verbose){
+        // === MOTOR POWERS ===
+        tele.addData("FL", FL.getPower());
+        tele.addData("FR", FR.getPower());
+        tele.addData("BL", BL.getPower());
+        tele.addData("BR", BR.getPower());
+
+        if (verbose) {
+            float currentVoltage = (float) voltSensor.getVoltage();
+            if (currentVoltage < 6.0f) currentVoltage = 12.0f; // Protection if sensor glitches or just has a heart attack
+
+            float voltageCompFactor = 12.0f / currentVoltage;
+
+            tele.addData("FL-Draw", FL.getCurrent(CurrentUnit.AMPS) + " Amps");
+            tele.addData("FR-Draw", FR.getCurrent(CurrentUnit.AMPS) + "Amps");
+            tele.addData("BL-Draw", BL.getCurrent(CurrentUnit.AMPS) + "Amps");
+            tele.addData("BR-Draw", BR.getCurrent(CurrentUnit.AMPS) + "Amps");
+
+            tele.addData("Voltage Comp Factor", voltageCompFactor);
+        }
+    }
+
+    public void devTelemetry(Telemetry tele, boolean verbose, float X, float Y, float rotation) {
+        devTelemetry(tele, verbose);
+
+        tele.addData("X", X);
+        tele.addData("Y", Y);
+        tele.addData("Rotation", rotation);
     }
 
 }

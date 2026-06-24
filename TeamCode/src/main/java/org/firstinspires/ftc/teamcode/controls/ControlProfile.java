@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.controls;
 
+import com.bylazar.gamepad.Gamepad;
+
 import java.util.function.Supplier;
 
 public interface ControlProfile {
@@ -25,4 +27,5 @@ public interface ControlProfile {
 
     Supplier<Boolean> shooterActive();
     Supplier<Boolean> fire();
+    Supplier<ControlConfig> config();
 }

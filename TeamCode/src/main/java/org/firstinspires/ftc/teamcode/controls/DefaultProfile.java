@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.controls;
 
+import android.service.controls.Control;
+
 import com.qualcomm.robotcore.hardware.Gamepad;
 import java.util.function.Supplier;
 
@@ -8,10 +10,13 @@ public class DefaultProfile implements ControlProfile {
     private final Gamepad driverOne;
     private final Gamepad driverTwo;
 
+    private  final ControlConfig config;
     // Pass the gamepads into the constructor once
     public DefaultProfile(Gamepad driverOne, Gamepad driverTwo) {
         this.driverOne = driverOne;
         this.driverTwo = driverTwo;
+
+        config = new ControlConfig(); //use defaults in default profile
     }
 
     // ===== MOVEMENT =====
@@ -97,5 +102,10 @@ public class DefaultProfile implements ControlProfile {
     public Supplier<Boolean> fire() {
         // Fixed the .right_trigger_pressed compilation error
         return () -> driverOne.right_trigger > 0.5f;
+    }
+
+    @Override
+    public Supplier<ControlConfig> config() {
+        return () -> config;
     }
 }

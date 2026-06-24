@@ -45,6 +45,12 @@ public class Controller {
     private final Supplier<Boolean> shooterActive;
     private final Supplier<Boolean> fire; // FIRE IN THE HOLEEEEEEEEE
 
+    // === Resuable Objets To Cut Down on GC
+    ControllerSnapshot snapshot = new ControllerSnapshot();
+    Inputs.ShooterInput shooterInput = new Inputs.ShooterInput(0f, false, 0, false);
+    Inputs.movementInput movementInput = new Inputs.movementInput(0f, 0f, 0f);
+    Inputs.IntakeInput intakeInput = new Inputs.IntakeInput(0f, false, 0);
+
 
     public Controller(Gamepad gamepad1, Gamepad gamepad2, ControlProfile profile) {
         movementX = profile.movementX();
@@ -83,8 +89,6 @@ public class Controller {
 
         updateAllControls();
 
-        ControllerSnapshot snapshot = new ControllerSnapshot();
-
         Inputs.movementInput move = getMovementCommand();
         snapshot.movementX = move.X;
         snapshot.movementY = move.Y;
@@ -112,11 +116,13 @@ public class Controller {
     // === MOVEMENT ===
 
     public Inputs.movementInput getMovementCommand() {
-        return new Inputs.movementInput(
-                movementY.get(),
+       movementInput.set(
                 movementX.get(),
+                movementY.get(),
                 rotation.get()
         );
+
+       return movementInput;
     }
 
     public boolean getSlowMode() {
@@ -125,27 +131,24 @@ public class Controller {
 
     // ====== SHOOTER ======
 
+    /***
+     * Returns a reusable object, do not expect separate object instances***/
     public Inputs.ShooterInput getShootCommand() {
-
-        float delta = 0f;
-
         //calculate delta based off of large and small adjustment assuming they are zero when inactive
-        delta += (shootPowerLargeAdjustment.get() * LARGE_STEP) + (shootPowerSmallAdjustment.get() * SMALL_STEP);
+        float delta = (shootPowerLargeAdjustment.get() * LARGE_STEP) + (shootPowerSmallAdjustment.get() * SMALL_STEP);
 
-        return new Inputs.ShooterInput(
-                delta,
-                shooterActive.get(),
-                1, //hardcoded for now
-                fire.get()
-        );
+        shooterInput.set(delta, shooterActive.get(), 1, fire.get());
+        return shooterInput;
     }
 
     // ====== INTAKE ======
-
+    /***
+     * Returns a reusable object, do not expect separate object instances***/
     public Inputs.IntakeInput getIntakeCommand() {
-        float delta = 0f;
+        //ditto from shooter
+        float delta = (intakePowerLargeAdjustment.get() * LARGE_STEP) + (intakePowerSmallAdjustment.get() * SMALL_STEP);
 
-        delta += (intakePowerLargeAdjustment.get() * LARGE_STEP) + (intakePowerSmallAdjustment.get() * SMALL_STEP);
-        return new Inputs.IntakeInput(delta, intakeActive.get(), intakeDirection.get());
+       intakeInput.set(delta, intakeActive.get(), intakeDirection.get());
+       return intakeInput;
     }
 }

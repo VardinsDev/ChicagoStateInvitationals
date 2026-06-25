@@ -25,5 +25,9 @@ public class RobotConstants {
 
     // === SHOOTER CONSTANTS ===
 
+    public static int MAX_MOTOR_RPM = 6000;
+
+    public static float RPM_TOLERANCE = 100; // 100 RPM tolerance
+
 
 }

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.systemsControls;
 
+import static org.firstinspires.ftc.teamcode.utils.RobotConstants.*;
+
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
@@ -18,10 +20,7 @@ public class Turret {
 
     // === TUNING ===
 
-    public static  double Kp = 0;
-    public static double Kd = 0;
 
-    public static float CAMERA_CENTER_X = 160f;
     public enum TurretState {
         IDLE ,
         SEARCHING ,
@@ -31,14 +30,10 @@ public class Turret {
 
     private TurretState state = TurretState.IDLE;
 
-    float maxLimit = (float) (Math.PI / 2.0); //90
-    float minLimit = (float) (-Math.PI / 2.0); //-90
+
 
     private long lastStepTime = 0;
-    private final long VISION_WAIT_TIME_MS = 20;
 
-    private int turretSteps = 5; //number of steps in each direction that turret sweeps when acquiring
-    private float turretStepSize = (float) (Math.PI / 45); // 4 degrees in radians
 
     private AprilTags targetTag;
     private VisionSystem VSystem;
@@ -50,8 +45,9 @@ public class Turret {
     private  float currentLocationTagCentricY;
 
     private long servoMovementStartTime = 0;
-    private float lastTargetAngle = -1.0f;
     private  float targetAngle;
+
+    private float baseSearchAngle = 0.0f;
 
     private  float lastVisionError = 0;
     int currentCounter = 0;
@@ -59,7 +55,6 @@ public class Turret {
     Follower follower;
 
     Servo turretServo;
-    private  int currentAcquiredDegree; // #only two hard things in programming, cache invalidation and naming things
 
     /***
      *
@@ -73,13 +68,18 @@ public class Turret {
        this.follower = follower;
        this.turretServo = turretServo;
 
-       turretServo.setPosition(0);
+       turretServo.setPosition(SERVO_IDLE_POSITION);
     }
 
     public void startTracking(AprilTags targetTag) {
         this.targetTag = targetTag;
         currentlyTracking = true;
         this.state = TurretState.SEARCHING;
+
+        this.currentCounter = 0;
+        this.movingPositive = true;
+        this.lastVisionError = 0f;
+        this.lastStepTime = System.currentTimeMillis();
     }
 
     public void stopTracking() {
@@ -87,7 +87,29 @@ public class Turret {
     }
 
     public void update() {
+        if (!currentlyTracking) {
+            state = TurretState.IDLE;
+            return;
+        }
 
+        // FSM
+        switch (state) {
+            case IDLE:
+                turretServo.setPosition(SERVO_IDLE_POSITION);
+                break;
+
+            case SEARCHING:
+                state = search(follower.getPose());
+                break;
+
+            case ACQUIRING:
+                state = acquire();
+                break;
+
+            case LOCKED:
+                state = lock();
+                break;
+        }
     }
 
     private TurretState search(Pose currentPosition) {
@@ -118,7 +140,10 @@ public class Turret {
 
         boolean servoSet = setTurretAngle(robotRelativeAngle);
 
-        if (servoSet) return  nextState;
+        if (servoSet) {
+            baseSearchAngle = robotRelativeAngle;
+            return  nextState;
+        }
 
         return TurretState.SEARCHING;
     }
@@ -133,18 +158,19 @@ public class Turret {
 
             lastStepTime = currentTime;
 
-            setTurretAngle(currentCounter * turretStepSize); // Set The Turret Angle To next Sweep Angle
+            float sweepAngle = baseSearchAngle + (currentCounter * turretStepSize);
+            setTurretAngle(sweepAngle); // Set The Turret Angle To next Sweep Angle
 
             // Update Counter
             if (movingPositive) {
-                if (currentCounter < 5) {
+                if (currentCounter < turretSteps) {
                     currentCounter++;
                 } else {
                     currentCounter = -1;
                     movingPositive = false;
                 }
             } else {
-                if (currentCounter > -5) {
+                if (currentCounter > -turretSteps) {
                     currentCounter--;
                 } else {
                     return TurretState.SEARCHING; // Did not find tag, go back to search phase
@@ -153,6 +179,7 @@ public class Turret {
         }
 
         else {
+            targetAngle = baseSearchAngle + (currentCounter * turretStepSize); // Reset target angle to current Radian Position
             return TurretState.LOCKED; // Transition to PID for locking
         }
 
@@ -171,7 +198,7 @@ public class Turret {
 
         float pidOutputAdjustment = (float) ((currentError * Kp) - (errorChange * Kd));
 
-        targetAngle = lastTargetAngle + pidOutputAdjustment;
+        targetAngle += pidOutputAdjustment;
 
         setTurretAngle(targetAngle);
 
@@ -180,21 +207,22 @@ public class Turret {
 
     public boolean setTurretAngle(float theta) {
         theta = normalizeAndClampAngle(theta);
-        theta = normalizeToZeroOne(theta);
+        float servoPos = normalizeToZeroOne(theta);
 
-        if (theta != lastTargetAngle) {
+        if (servoPos != turretServo.getPosition()) {
             servoMovementStartTime = System.currentTimeMillis();
-            lastTargetAngle = theta;
-            turretServo.setPosition(theta);
+            turretServo.setPosition(servoPos);
         }
 
         long timeElapsed = System.currentTimeMillis() - servoMovementStartTime;
 
-        return timeElapsed >= 50;
+        return timeElapsed >= TURRET_LOCK_DELAY;
     }
 
-    private void setPower() {
-
+    public void displayDeveloperTelemetry(Telemetry tele) {
+        tele.addData("State", state);
+        tele.addData("Current Servo Angle", targetAngle);
+        tele.addData("Tag Tracking Name", targetTag.name());
     }
 
     private float normalizeAndClampAngle(float angle) {

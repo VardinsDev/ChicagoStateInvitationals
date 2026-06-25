@@ -4,6 +4,9 @@ public class KinematicsForShooter {
 
     private static final double BALL_RADIUS_METERS = 0.0635;
 
+    /**
+     * values to be edited later, distance unit needs to confirmed on setup of husky lens with calibration.
+     */
     private static final double[][] rpmLookupTable = {
             {0.5, 1200},
             {1.0, 1850},

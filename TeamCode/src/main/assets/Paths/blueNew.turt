@@ -10,10 +10,28 @@
     "y": 171.048035526244,
     "heading": "linear",
     "startDeg": 35,
-    "endDeg": 35,
+    "endDeg": 62.5,
     "locked": false
   },
   "lines": [
+    {
+      "id": "mqtx5j2n-d71r64",
+      "name": "Shoot1",
+      "endPoint": {
+        "x": 59.54,
+        "y": 127.53329221887992,
+        "heading": "linear",
+        "startDeg": 35,
+        "endDeg": 62.5
+      },
+      "controlPoints": [],
+      "color": "#6D55C6",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
     {
       "id": "line-m2u7duim0s",
       "name": "Row1",
@@ -21,7 +39,7 @@
         "x": 14,
         "y": 105.80227304192418,
         "heading": "linear",
-        "startDeg": 35,
+        "startDeg": 62.5,
         "endDeg": 180
       },
       "controlPoints": [
@@ -41,13 +59,13 @@
     },
     {
       "id": "mqqx3v2v-vw99hb",
-      "name": "Shoot1",
+      "name": "Shoot2",
       "endPoint": {
-        "x": 47.61994722246695,
-        "y": 140.67544334386366,
+        "x": 59.539572661405685,
+        "y": 127.53329221887992,
         "heading": "linear",
         "startDeg": 180,
-        "endDeg": 35
+        "endDeg": 62.5
       },
       "controlPoints": [],
       "color": "#96D6D8",
@@ -65,7 +83,7 @@
         "x": 14,
         "y": 82.35208655851049,
         "heading": "linear",
-        "startDeg": 35,
+        "startDeg": 62.5,
         "endDeg": 180
       },
       "controlPoints": [
@@ -84,13 +102,13 @@
     },
     {
       "id": "mqqx60y3-504ayo",
-      "name": "Shoot2",
+      "name": "Shoot3",
       "endPoint": {
-        "x": 47.61994722246695,
-        "y": 140.67544334386366,
+        "x": 59.539572661405685,
+        "y": 127.53329221887992,
         "heading": "linear",
         "startDeg": 180,
-        "endDeg": 35
+        "endDeg": 62.5
       },
       "controlPoints": [],
       "color": "#B6B88B",
@@ -108,13 +126,13 @@
         "x": 14,
         "y": 58.831330052567786,
         "heading": "linear",
-        "startDeg": 35,
+        "startDeg": 62.5,
         "endDeg": 180
       },
       "controlPoints": [
         {
-          "x": 69.86058004942124,
-          "y": 50.00021815832421
+          "x": 63.13668877617375,
+          "y": 47.86079820774545
         }
       ],
       "color": "#789566",
@@ -127,13 +145,13 @@
     },
     {
       "id": "mqqx713j-n6h9zh",
-      "name": "Shoot3",
+      "name": "Shoot4",
       "endPoint": {
-        "x": 47.61994722246695,
-        "y": 140.67544334386366,
+        "x": 59.539572661405685,
+        "y": 127.53329221887992,
         "heading": "linear",
         "startDeg": 180,
-        "endDeg": 35
+        "endDeg": 62.5
       },
       "controlPoints": [],
       "color": "#BD66CA",
@@ -146,6 +164,10 @@
     }
   ],
   "sequence": [
+    {
+      "kind": "path",
+      "lineId": "mqtx5j2n-d71r64"
+    },
     {
       "kind": "path",
       "lineId": "line-m2u7duim0s"

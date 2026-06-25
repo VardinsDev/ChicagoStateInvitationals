@@ -1,19 +1,53 @@
 package org.firstinspires.ftc.teamcode.systemsControls;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.Pose;
 import com.qualcomm.hardware.dfrobot.HuskyLens;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.systemsControls.visionSystem.AprilTags;
 import org.firstinspires.ftc.teamcode.systemsControls.visionSystem.VisionSystem;
 
 public class Turret {
-    public final int IDLE = 0;
-    public final int SEARCHING = 1;
-    public final int ACQUIRING = 2; // While searching is snapping based off of mathamatical inference, ACQUIRING is using a small sweep to visually find the april tag in the lens.
-    public final int LOCKED = 3; // Uses a PID controller to keep the april tag at the center of the lens
+
+    public enum TurretState {
+        IDLE ,
+        SEARCHING ,
+        ACQUIRING, // While searching is snapping based off of mathamatical inference, ACQUIRING is using a small sweep to visually find the april tag in the lens.
+        LOCKED , // Uses a PID controller to keep the april tag at the center of the lens
+    }
+
+    private TurretState state = TurretState.IDLE;
+
+    float maxLimit = (float) (Math.PI / 2.0); //90
+    float minLimit = (float) (-Math.PI / 2.0); //-90
+
+    private long lastStepTime = 0;
+    private final long VISION_WAIT_TIME_MS = 20;
+
+    private int turretSteps = 5; //number of steps in each direction that turret sweeps when acquiring
+    private float turretStepSize = (float) (Math.PI / 45); // 4 degrees in radians
+
     private AprilTags targetTag;
     private VisionSystem VSystem;
     private  boolean currentlyTracking;
+
+    private Pose targetTagLocation;
+    private  Pose currentLocation;
+    private  float currentLocationTagCentricX;
+    private  float currentLocationTagCentricY;
+
+    private long servoMovementStartTime = 0;
+    private float lastTargetAngle = -1.0f;
+
+    int currentCounter = 0;
+    boolean movingPositive = true;
+    Follower follower;
+
+    Servo turretServo;
+    private  int currentAcquiredDegree; // #only two hard things in programming, cache invalidation and naming things
 
     /***
      *
@@ -21,14 +55,19 @@ public class Turret {
      * @param cameraUpdatePeriod - how often to read the cameras data, in milliseconds
      * @param tele - a reference to the telemetry used on the DS
      */
-    public  Turret(HuskyLens camera, int cameraUpdatePeriod, Telemetry tele) {
+    public  Turret(HuskyLens camera, int cameraUpdatePeriod, Telemetry tele, Follower follower,  ServoImplEx turretServo) {
        VSystem = new VisionSystem(cameraUpdatePeriod, camera, tele, HuskyLens.Algorithm.TAG_RECOGNITION);
        currentlyTracking = false;
+       this.follower = follower;
+       this.turretServo = turretServo;
+
+       turretServo.setPosition(0);
     }
 
     public void startTracking(AprilTags targetTag) {
         this.targetTag = targetTag;
         currentlyTracking = true;
+        this.state = TurretState.SEARCHING;
     }
 
     public void stopTracking() {
@@ -39,11 +78,107 @@ public class Turret {
 
     }
 
-    public void setTurretAngle() {
+    private TurretState search(Pose currentPosition) {
+        targetTagLocation = targetTag.fieldPose;
+        currentLocation = follower.getPose();
 
+        currentLocationTagCentricX = (float) (currentLocation.getX() - targetTagLocation.getX());
+        currentLocationTagCentricY = (float) (currentLocation.getY() - targetTagLocation.getY());
+
+        float expectedAngle = (float) Math.atan2(currentLocationTagCentricY, currentLocationTagCentricX);
+
+        float robotRelativeAngle = expectedAngle - (float) follower.getHeading();
+
+        robotRelativeAngle = (float) Math.atan2(Math.sin(robotRelativeAngle), Math.cos(robotRelativeAngle));
+
+        TurretState nextState = TurretState.ACQUIRING;
+
+        //not using function due to requirement of extra code in min/max IF blocks
+
+        if (robotRelativeAngle > maxLimit) {
+            robotRelativeAngle = maxLimit;
+            nextState = TurretState.SEARCHING;
+            return TurretState.SEARCHING; // if we hit mechanical limit likely cant see april tag, no point in acquiring
+        } else if (robotRelativeAngle < minLimit) {
+            robotRelativeAngle = minLimit;
+            nextState = TurretState.SEARCHING;
+        }
+
+        boolean servoSet = setTurretAngle(robotRelativeAngle);
+
+        if (servoSet) return  nextState;
+
+        return TurretState.SEARCHING;
+    }
+
+    private  TurretState acquire() {
+        // no detection
+        if (VSystem.getDetection(targetTag) == null) {
+            long currentTime = System.currentTimeMillis();
+            if (currentTime - lastStepTime < VISION_WAIT_TIME_MS) {
+                return TurretState.ACQUIRING;
+            }
+
+            lastStepTime = currentTime;
+
+            setTurretAngle(currentCounter * turretStepSize); // Set The Turret Angle To next Sweep Angle
+
+            // Update Counter
+            if (movingPositive) {
+                if (currentCounter < 5) {
+                    currentCounter++;
+                } else {
+                    currentCounter = -1;
+                    movingPositive = false;
+                }
+            } else {
+                if (currentCounter > -5) {
+                    currentCounter--;
+                } else {
+                    return TurretState.SEARCHING; // Did not find tag, go back to search phase
+                }
+            }
+        }
+
+        else {
+            return TurretState.LOCKED; // Transition to PID for locking
+        }
+
+        return  TurretState.ACQUIRING;
+    }
+
+    public boolean setTurretAngle(float theta) {
+        theta = normalizeAndClampAngle(theta);
+        theta = normalizeToZeroOne(theta);
+
+        if (theta != lastTargetAngle) {
+            servoMovementStartTime = System.currentTimeMillis();
+            lastTargetAngle = theta;
+            turretServo.setPosition(theta);
+        }
+
+        long timeElapsed = System.currentTimeMillis() - servoMovementStartTime;
+
+        return timeElapsed >= 50;
     }
 
     private void setPower() {
 
+    }
+
+    private float normalizeAndClampAngle(float angle) {
+        angle = (float) Math.atan2(Math.sin(angle), Math.cos(angle));
+
+        if (angle > maxLimit) {
+            return  maxLimit;
+        } else if (angle < minLimit) {
+            return minLimit;
+        }
+
+        return  angle;
+    }
+
+    private float normalizeToZeroOne(float angle) {
+        return (angle - minLimit) / (maxLimit - minLimit);
     }
 }

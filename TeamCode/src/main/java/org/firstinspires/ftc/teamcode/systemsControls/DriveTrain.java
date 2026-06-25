@@ -97,7 +97,7 @@ public class DriveTrain {
     }
 
     public void resetEncoders() {
-        // Create an array of your motors to loop through
+        // Create an array of the motors to loop through
         DcMotorEx[] motors = {FL, FR, BL, BR};
 
         for (DcMotorEx motor : motors) {

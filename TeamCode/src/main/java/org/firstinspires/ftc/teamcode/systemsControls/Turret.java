@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.systemsControls;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.hardware.dfrobot.HuskyLens;
@@ -7,11 +8,20 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.systemsControls.visionSystem.AprilTagDetection;
 import org.firstinspires.ftc.teamcode.systemsControls.visionSystem.AprilTags;
 import org.firstinspires.ftc.teamcode.systemsControls.visionSystem.VisionSystem;
 
+@Configurable
 public class Turret {
 
+
+    // === TUNING ===
+
+    public static  double Kp = 0;
+    public static double Kd = 0;
+
+    public static float CAMERA_CENTER_X = 160f;
     public enum TurretState {
         IDLE ,
         SEARCHING ,
@@ -41,7 +51,9 @@ public class Turret {
 
     private long servoMovementStartTime = 0;
     private float lastTargetAngle = -1.0f;
+    private  float targetAngle;
 
+    private  float lastVisionError = 0;
     int currentCounter = 0;
     boolean movingPositive = true;
     Follower follower;
@@ -145,6 +157,25 @@ public class Turret {
         }
 
         return  TurretState.ACQUIRING;
+    }
+
+    private  TurretState lock() {
+        AprilTagDetection det = VSystem.getDetection(targetTag);
+
+        if (det == null) return  TurretState.ACQUIRING; // TO-DO replace with a frame counter
+
+        float currentError = CAMERA_CENTER_X - det.centerLocationX;
+
+        float errorChange = currentError - lastVisionError;
+        lastVisionError = currentError;
+
+        float pidOutputAdjustment = (float) ((currentError * Kp) - (errorChange * Kd));
+
+        targetAngle = lastTargetAngle + pidOutputAdjustment;
+
+        setTurretAngle(targetAngle);
+
+        return TurretState.LOCKED;
     }
 
     public boolean setTurretAngle(float theta) {

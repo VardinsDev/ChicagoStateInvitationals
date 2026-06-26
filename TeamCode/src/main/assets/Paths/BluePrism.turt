@@ -1,0 +1,319 @@
+{
+  "version": "2.2.0",
+  "header": {
+    "info": "Created with Turtle Tracer",
+    "copyright": "Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.",
+    "link": "https://github.com/Mallen220/TurtleTracer"
+  },
+  "startPoint": {
+    "x": 71.56748434084722,
+    "y": 171.048035526244,
+    "heading": "linear",
+    "startDeg": 35,
+    "endDeg": 62.5,
+    "locked": false
+  },
+  "lines": [
+    {
+      "id": "mqtx5j2n-d71r64",
+      "name": "Shoot1",
+      "endPoint": {
+        "x": 59.54,
+        "y": 127.53329221887992,
+        "heading": "linear",
+        "startDeg": 35,
+        "endDeg": 62.5
+      },
+      "controlPoints": [],
+      "color": "#6D55C6",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "id": "line-m2u7duim0s",
+      "name": "Row1",
+      "endPoint": {
+        "x": 14,
+        "y": 105.80227304192418,
+        "heading": "linear",
+        "startDeg": 62.5,
+        "endDeg": 180
+      },
+      "controlPoints": [
+        {
+          "x": 77.5349577737782,
+          "y": 97.08444405287823
+        }
+      ],
+      "color": "#76DADC",
+      "eventMarkers": [],
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "hidden": false
+    },
+    {
+      "id": "mqqx3v2v-vw99hb",
+      "name": "Shoot2",
+      "endPoint": {
+        "x": 59.539572661405685,
+        "y": 127.53329221887992,
+        "heading": "linear",
+        "startDeg": 180,
+        "endDeg": 62.5
+      },
+      "controlPoints": [],
+      "color": "#96D6D8",
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "eventMarkers": [],
+      "hidden": false
+    },
+    {
+      "id": "mqqx5m5h-jmt2mx",
+      "name": "Row2",
+      "endPoint": {
+        "x": 14,
+        "y": 82.35208655851049,
+        "heading": "linear",
+        "startDeg": 62.5,
+        "endDeg": 180
+      },
+      "controlPoints": [
+        {
+          "x": 80.59154468679597,
+          "y": 74.36617874718387
+        }
+      ],
+      "color": "#6AD759",
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "eventMarkers": [],
+      "hidden": false
+    },
+    {
+      "id": "mqqx60y3-504ayo",
+      "name": "Shoot3",
+      "endPoint": {
+        "x": 59.539572661405685,
+        "y": 127.53329221887992,
+        "heading": "linear",
+        "startDeg": 180,
+        "endDeg": 62.5
+      },
+      "controlPoints": [],
+      "color": "#B6B88B",
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "eventMarkers": [],
+      "hidden": false
+    },
+    {
+      "id": "mqqx65y4-wmvbiq",
+      "name": "Row3",
+      "endPoint": {
+        "x": 14,
+        "y": 58.831330052567786,
+        "heading": "linear",
+        "startDeg": 62.5,
+        "endDeg": 180
+      },
+      "controlPoints": [
+        {
+          "x": 63.13668877617375,
+          "y": 47.86079820774545
+        }
+      ],
+      "color": "#789566",
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "eventMarkers": [],
+      "hidden": false
+    },
+    {
+      "id": "mqqx713j-n6h9zh",
+      "name": "Shoot4",
+      "endPoint": {
+        "x": 59.539572661405685,
+        "y": 127.53329221887992,
+        "heading": "linear",
+        "startDeg": 180,
+        "endDeg": 62.5
+      },
+      "controlPoints": [],
+      "color": "#BD66CA",
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "eventMarkers": [],
+      "hidden": false
+    }
+  ],
+  "sequence": [
+    {
+      "kind": "path",
+      "lineId": "mqtx5j2n-d71r64"
+    },
+    {
+      "kind": "path",
+      "lineId": "line-m2u7duim0s"
+    },
+    {
+      "kind": "path",
+      "lineId": "mqqx3v2v-vw99hb"
+    },
+    {
+      "kind": "path",
+      "lineId": "mqqx5m5h-jmt2mx"
+    },
+    {
+      "kind": "path",
+      "lineId": "mqqx60y3-504ayo"
+    },
+    {
+      "kind": "path",
+      "lineId": "mqqx65y4-wmvbiq"
+    },
+    {
+      "kind": "path",
+      "lineId": "mqqx713j-n6h9zh"
+    }
+  ],
+  "shapes": [
+    {
+      "id": "triangle-1",
+      "name": "Red Goal",
+      "vertices": [
+        {
+          "x": 187.01092469761997,
+          "y": 114.4278189621537
+        },
+        {
+          "x": 187.01092469762,
+          "y": 186.39966185459747
+        },
+        {
+          "x": 161.89966185459747,
+          "y": 185.78839901157497
+        },
+        {
+          "x": 178.37150474704123,
+          "y": 163.4278189621537
+        },
+        {
+          "x": 179.28839901157497,
+          "y": 115.03908180517622
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    },
+    {
+      "id": "triangle-2",
+      "name": "Blue Goal",
+      "vertices": [
+        {
+          "x": 10.25068279360125,
+          "y": 162.8165561191312
+        },
+        {
+          "x": 27.63941995057875,
+          "y": 185.17713616855247
+        },
+        {
+          "x": 1.25,
+          "y": 185.788399011575
+        },
+        {
+          "x": 2.4725256860449996,
+          "y": 115.65034464819873
+        },
+        {
+          "x": 9.02815710755625,
+          "y": 115.65034464819874
+        }
+      ],
+      "color": "#0b08d9",
+      "fillColor": "#fca5a5",
+      "type": "obstacle"
+    },
+    {
+      "id": "triangle-3",
+      "name": "",
+      "vertices": [
+        {
+          "x": 86.58993367147873,
+          "y": 162.99778904929119
+        },
+        {
+          "x": 87.97320847964626,
+          "y": 132.12901547665496
+        },
+        {
+          "x": 93.69983092729873,
+          "y": 132.28976459877748
+        },
+        {
+          "x": 93.69983092729873,
+          "y": 185.77526336324618
+        },
+        {
+          "x": 69.86058004942124,
+          "y": 185.7752633632462
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#fca5a5",
+      "locked": false,
+      "type": "obstacle",
+      "visible": true
+    },
+    {
+      "id": "triangle-4",
+      "name": "",
+      "vertices": [
+        {
+          "x": 101.26024190401873,
+          "y": 131.8233840551437
+        },
+        {
+          "x": 95.30836259591626,
+          "y": 132.12901547665496
+        },
+        {
+          "x": 96.14488229938871,
+          "y": 185.46963194173492
+        },
+        {
+          "x": 116.62218754064243,
+          "y": 186.08089478475745
+        },
+        {
+          "x": 101.95187930810243,
+          "y": 162.5472753283912
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#fca5a5",
+      "locked": false,
+      "type": "obstacle",
+      "visible": true
+    }
+  ],
+  "extraData": {}
+}
